@@ -296,6 +296,10 @@
       setTimeout(function(){ showA2hs(false); }, 2500);
     }
     window.addEventListener("message", function(e){
+      // 只接受嵌在這一頁裡的回報頁送來的訊息（Apps Script 的頁面在 Google 的內層框架裡，往上找到這個 iframe 才算）
+      var ok = false;
+      try { for (var w = e.source, i = 0; w && i < 4; i++){ if (w === f.contentWindow){ ok = true; break; } if (w === w.parent) break; w = w.parent; } } catch(err){}
+      if (!ok || !/\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(e.origin)) return;
       var d = e.data; if (!d || !d.att) return;
       if (d.att === "ready") ready();
       if (d.att === "push-open"){ PUSH = { key: String(d.key || ""), token: String(d.token || ""), src: e.source }; pushOpen(); }
